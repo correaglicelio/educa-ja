@@ -1140,13 +1140,19 @@ function caixaProfFicha(cod){
   const p = prE(cod); if (!PR_META || !p) return "";
   const r = S.rows.find(x => x[C.codigo] === cod);
   const of = [r && (r[C.mat_creche] || r[C.mat_pre]), r && r[C.mat_fund_ai], r && r[C.mat_fund_af], r && r[C.mat_medio]];
-  const afd = (p.afd || []).map((v, i) => v == null || (!of[i] && r) ? "" : `<span style="padding-left:12px;color:var(--muted)">${PR_ET[i]}</span><span>${pctTxt(v)}</span>`).join("");
-  const ied = (p.ied || []).map((g, i) => g ? `<span style="padding-left:12px;color:var(--muted)">${PR_ET[i + 1]}</span><span>${pctTxt(somaN(g, 3))}</span>` : "").join("");
+  const linhas = PR_ET.map((nome, i) => {
+    const afd = p.afd?.[i], g = i ? p.ied?.[i - 1] : null, ied = g ? somaN(g, 3) : null;
+    if ((afd == null && ied == null) || (!of[i] && r)) return null;
+    return [nome, pctTxt(afd), pctTxt(ied)];
+  }).filter(Boolean);
   const fx = irdFaixa(p.ird);
-  return `${afd ? `<span>${T("afd", "Aulas com professor formado na área")}</span><span></span>${afd}` : ""}
-    ${p.ird != null ? `<span>${T("ird", "Regularidade dos professores")}</span><span style="${fx === 0 ? "color:var(--warn)" : ""}">${f1(p.ird)} de 5 · ${IRD_FX[fx]}</span>` : ""}
-    ${ied ? `<span>${T("ied", "Professores com esforço alto")}</span><span></span>${ied}` : ""}
-    ${p.icg ? `<span>${T("icg", "Complexidade de gestão")}</span><span>Nível ${p.icg} de 6</span>` : ""}`;
+  const unicos = [p.ird != null ? [T("ird", "Regularidade dos professores"), `<span style="${fx === 0 ? "color:var(--warn)" : ""}"><b>${f1(p.ird)}</b> de 5 · ${IRD_FX[fx]}</span>`] : null,
+    p.icg ? [T("icg", "Complexidade de gestão"), `<b>Nível ${p.icg}</b> de 6`] : null].filter(Boolean);
+  if (!linhas.length && !unicos.length) return "";
+  return `<div class="box"><h3>Indicadores dos professores <small>INEP, Censo Escolar ${PR_META.ano}</small></h3>
+    ${linhas.length ? `<div class="tab-rol">${rsTab([["Etapa"], [T("afd", "Formado na área"), "n"], [T("ied", "Esforço alto"), "n"]], linhas)}</div>` : ""}
+    ${unicos.length ? `<div class="tab-rol" style="margin-top:${linhas.length ? 12 : 0}px">${rsTab([["Indicador"], ["Valor", "n"]], unicos)}</div>` : ""}
+    <p class="src" style="margin-top:6px"><b>Formado na área</b>: aulas dadas por professor com formação na disciplina. <b>Esforço alto</b>: professores com carga de trabalho pesada. Toque nos termos sublinhados para entender.</p></div>`;
 }
 /* ===================== mapa das escolas ===================== */
 let MAPA = null, CAMADA = null, LEAFLET = null;
@@ -1988,13 +1994,12 @@ function cardPdde(){
 function caixaPddeFicha(cod){
   const x = pdE(cod); if (!PD_META || !x) return "";
   const ano = x.uex ? uex2026(x.uex[0]) : 0;
-  return `<div class="box"><h3>${T("pdde", "Dinheiro na escola (PDDE)")}</h3><div class="dl">
-    ${x.uex ? `<span>${T("uex", "Associação")}</span><span style="font-weight:500">${esc(x.uex[1])}</span>` : ""}
-    <span>Recebido em ${ANO_ATUAL} até ${usaTR(ANO_ATUAL) ? nomeMes(TR_META.ultimo) : "–"}</span><span>${fR$(ano)}</span>
-    <span>${T("pddebasico", "PDDE Básico")} ${PD_META.ano_pago}</span><span>${x.estimado > 0 && !x.pago ? `<b style="color:var(--bad)">previsto ${fR$(x.estimado)} e não pago</b>` : `${fR$(x.pago)} em ${x.parcelas} parcela${x.parcelas === 1 ? "" : "s"}`}</span>
-    <span>${T("saldopdde", "Saldo na conta")} (fim de ${PD_META.ano_saldo})</span><span style="${saldoAlto(x) ? "color:var(--warn)" : ""}">${fR$(x.saldo)}${saldoAlto(x) ? " · alto" : ""}</span>
-    ${PD_META.ano_cadastro && x.cad != null ? `<span>${T("cadpdde", "Cadastro do PDDE " + PD_META.ano_cadastro)}</span><span>${x.cad ? "atualizado ✓" : `<b style="color:var(--warn)">não atualizado</b>`}</span>` : ""}
-  </div>${cadPend(x) ? `<p class="src" style="margin-top:6px">A atualização anual do cadastro é exigência do FNDE e a pendência pode atrasar ou suspender repasses. Quem resolve é a direção da escola com a associação, no PDDE Interativo. Situação no FNDE em ${dataCurta(PD_META.atualizado.cadastro)}.</p>` : ""}</div>`;
+  const lin = [];
+  lin.push([`Recebido em ${ANO_ATUAL}<br><small>até ${usaTR(ANO_ATUAL) ? nomeMes(TR_META.ultimo) : "–"}</small>`, `<b>${fR$(ano)}</b>`]);
+  lin.push([`${T("pddebasico", "PDDE Básico")} ${PD_META.ano_pago}`, x.estimado > 0 && !x.pago ? `<b style="color:var(--bad)">previsto ${fR$(x.estimado)} e não pago</b>` : `<b>${fR$(x.pago)}</b><br><small>${x.parcelas} parcela${x.parcelas === 1 ? "" : "s"}</small>`]);
+  lin.push([`${T("saldopdde", "Saldo na conta")}<br><small>fim de ${PD_META.ano_saldo}</small>`, `<span style="${saldoAlto(x) ? "color:var(--warn)" : ""}"><b>${fR$(x.saldo)}</b>${saldoAlto(x) ? "<br><small>saldo alto</small>" : ""}</span>`]);
+  if (PD_META.ano_cadastro && x.cad != null) lin.push([T("cadpdde", "Cadastro do PDDE " + PD_META.ano_cadastro), x.cad ? "atualizado ✓" : `<b style="color:var(--warn)">não atualizado</b>`]);
+  return `<div class="box"><h3>${T("pdde", "Dinheiro na escola (PDDE)")}</h3>${x.uex ? `<p style="margin:0 0 10px;font-size:14px"><span style="display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)">${T("uex", "Associação")}</span>${esc(tituloEscola(x.uex[1]))}</p>` : ""}<div class="tab-rol">${rsTab([["Item"], ["Situação", "n"]], lin)}  </div>${cadPend(x) ? `<p class="src" style="margin-top:6px">A atualização anual do cadastro é exigência do FNDE e a pendência pode atrasar ou suspender repasses. Quem resolve é a direção da escola com a associação, no PDDE Interativo. Situação no FNDE em ${dataCurta(PD_META.atualizado.cadastro)}.</p>` : ""}</div>`;
 }
 async function exportarCSVPdde(){
   if (!PD_META || !S.pdde) return toast("Sem dados para exportar");
@@ -2397,6 +2402,12 @@ async function exportarCSVGastos(){
 }
 
 /* ===================== ficha da escola ===================== */
+const pcDe = (v, t) => v == null || !t ? "–" : Math.round(100 * v / t) + "%";
+function tabAlunos(r, itens){
+  const t = r[C.mat_total] || 0;
+  const lin = itens.filter(([, i]) => r[i]).map(([nome, i]) => [nome, `<b>${fmt(r[i])}</b>`, pcDe(r[i], t)]);
+  return lin.length ? `<div class="tab-rol">${rsTab([["Grupo"], ["Alunos", "n"], ["% do total", "n"]], lin)}</div>` : `<p class="src">Nenhum aluno nesses grupos.</p>`;
+}
 let fichaAberta = null;
 function abrirFicha(cod, {semHistorico} = {}){
   const r = S.rows.find(x => x[C.codigo] === cod); if (!r) return;
@@ -2443,25 +2454,25 @@ function abrirFicha(cod, {semHistorico} = {}){
         <div class="num"><b>${fmt(r[C.docentes] || 0)}</b><span>professores</span></div>
         <div class="num"><b>${fmt(r[C.salas] || 0)}</b><span>salas em uso</span></div>
       </div>
-      <div class="box"><h3>Alunos por etapa</h3>${r[C.mat_total] ? `<div class="dl">
-        ${nz(C.mat_creche, "Creche")}${nz(C.mat_pre, "Pré-escola")}${nz(C.mat_fund_ai, "Fundamental, anos iniciais (1º ao 5º)")}${nz(C.mat_fund_af, "Fundamental, anos finais (6º ao 9º)")}
-        ${nz(C.mat_medio, "Ensino médio")}${nz(C.mat_profissional, "Educação profissional")}${nz(C.mat_eja, "EJA (jovens e adultos)")}
-        ${nz(C.mat_especial, "Educação especial (deficiência, autismo, altas habilidades)")}${nz(C.mat_integral, "Em tempo integral")}
-        ${nz(C.mat_moram_zona_rural, "Moram na zona rural")}${nz(C.mat_transporte_publico, "Usam transporte escolar público")}</div>` : `<p class="src">Sem alunos matriculados ${ativa(r) ? "na data do Censo" : "(escola paralisada)"}.</p>`}</div>
+      ${r[C.mat_total] ? `<div class="box"><h3>Alunos por etapa</h3>${tabAlunos(r, [["Creche", C.mat_creche], ["Pré-escola", C.mat_pre], ["Fundamental, anos iniciais<br><small>1º ao 5º ano</small>", C.mat_fund_ai], ["Fundamental, anos finais<br><small>6º ao 9º ano</small>", C.mat_fund_af], ["Ensino médio", C.mat_medio], ["Educação profissional", C.mat_profissional], ["EJA (jovens e adultos)", C.mat_eja]])}</div>
+      <div class="box"><h3>Perfil dos alunos</h3>${tabAlunos(r, [["Educação especial<br><small>deficiência, autismo, altas habilidades</small>", C.mat_especial], ["Em tempo integral", C.mat_integral], ["Moram na zona rural", C.mat_moram_zona_rural], ["Usam transporte escolar público", C.mat_transporte_publico]])}<p class="src" style="margin-top:6px">A porcentagem é sobre o total de alunos da escola. Um aluno pode estar em mais de um grupo.</p></div>`
+      : `<div class="box"><h3>Alunos por etapa</h3><p class="src">Sem alunos matriculados ${ativa(r) ? "na data do Censo" : "(escola paralisada)"}.</p></div>`}
       </section>
       <section class="ficha-painel" data-aba="desempenho" role="tabpanel" hidden>
       ${PDESEMPENHO}
       </section>
       <section class="ficha-painel" data-aba="prof" role="tabpanel" hidden>
-      <div class="box"><h3>Professores <small>(na data do Censo)</small></h3><div class="dl">
-        ${n(C.docentes, "Professores")}${n(C.docentes_superior, "Com curso superior")}${n(C.docentes_licenciatura, "Com licenciatura")}
-        ${n(C.docentes_concursados, "Concursados")}${n(C.docentes_contratados, "Contratados temporários")}
-        ${caixaProfFicha(cod)}</div>${prE(cod) ? `<p class="src" style="margin-top:6px">Indicadores do INEP, Censo Escolar ${PR_META.ano}. Toque nos termos sublinhados para entender.</p>` : ""}</div>
+      <div class="box"><h3>Professores <small>(na data do Censo)</small></h3>
+        <div class="tab-rol">${rsTab([["Grupo"], ["Qtde.", "n"], ["% dos prof.", "n"]], [
+          ["Total de professores", `<b>${fmt(r[C.docentes] || 0)}</b>`, ""],
+          ...[["Com curso superior", C.docentes_superior], ["Com licenciatura", C.docentes_licenciatura], ["Concursados", C.docentes_concursados], ["Contratados temporários", C.docentes_contratados]]
+            .map(([t, i]) => [t, `<b>${r[i] == null ? "–" : fmt(r[i])}</b>`, pcDe(r[i], r[C.docentes])])])}</div></div>
+      ${caixaProfFicha(cod)}
       </section>
       <section class="ficha-painel" data-aba="estrutura" role="tabpanel" hidden>
       <div class="box"><h3>Estrutura</h3><div class="infra">${infraLinhas}</div>
-        <div class="dl" style="margin-top:10px">${n(C.salas_climatizadas, "Salas climatizadas")}${n(C.salas_acessiveis, "Salas acessíveis")}${n(C.computadores_alunos, "Computadores e tablets para alunos")}
-        ${n(C.prof_bibliotecario, "Bibliotecários")}${n(C.prof_psicologo, "Psicólogos")}${n(C.prof_assist_social, "Assistentes sociais")}${n(C.prof_nutricionista, "Nutricionistas")}</div></div>
+        <div class="tab-rol" style="margin-top:12px">${rsTab([["Item"], ["Quantidade", "n"]], [["Salas climatizadas", C.salas_climatizadas], ["Salas acessíveis", C.salas_acessiveis], ["Computadores e tablets para alunos", C.computadores_alunos],
+          ["Bibliotecários", C.prof_bibliotecario], ["Psicólogos", C.prof_psicologo], ["Assistentes sociais", C.prof_assist_social], ["Nutricionistas", C.prof_nutricionista]].map(([t, i]) => [t, `<b>${r[i] == null ? "–" : fmt(r[i])}</b>`]))}</div></div>
       </section>
       <section class="ficha-painel" data-aba="recursos" role="tabpanel" hidden>
       ${PRECURSOS}
