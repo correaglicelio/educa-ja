@@ -295,6 +295,9 @@ tr.tot td{font-weight:700; border-bottom:0}
 .rs-tab th + th, .rs-tab td + td{padding-left:10px}
 .rs-tab .n{text-align:right; white-space:nowrap} .rs-tab td.n b{font-weight:800}
 .rs-tab .ok{color:var(--ok)} .rs-tab .bad{color:var(--bad)} .rs-tab .warn{color:var(--warn)} .rs-tab .fraco{color:var(--muted)}
+.tab-rol{overflow-x:auto}
+.tab-rol .rs-tab th + th, .tab-rol .rs-tab td + td{padding-left:7px}
+@media (max-width:520px){.tab-rol .rs-tab{font-size:13px}}
 .rs-tab .dot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:1px}
 @media (max-width:380px){ .rs-tab{font-size:13px} .rs-tab th + th, .rs-tab td + td{padding-left:6px} }
 .rs-lista{margin:0; padding:0; list-style:none; display:grid; gap:5px; font-size:14px}
@@ -1359,13 +1362,14 @@ function caixaIdebFicha(cod){
   const avaliada = r && (r[C.mat_fund_ai] || r[C.mat_fund_af] || r[C.mat_medio]);
   if (!avaliada && !e) return "";   // creche e pré-escola não fazem Saeb
   const ult = iUlt(), ant = IDEB_META.anos[ult - 1];
-  const linhas = ["ai", "af", "em"].filter(et => temIdeb(e?.[et])).map(et => { const s = e[et];
-    return `<span>${ETAPA_NOME[et]} <small style="color:var(--muted)">(${ETAPA_SUB[et]})</small></span><span>${f1(val(s, "ideb", ult))} <small style="color:var(--muted);font-weight:400">· ${ant}: ${f1(val(s, "ideb", ult - 1))}</small></span>
-      <span style="color:var(--muted);padding-left:12px">Saeb ${IDEB_META.ano}: matemática / português</span><span>${f0(val(s, "mat", ult))} / ${f0(val(s, "port", ult))}</span>`; }).join("");
+  const etapas = ["ai", "af", "em"].filter(et => temIdeb(e?.[et]));
+  const linhas = etapas.length ? `<div class="tab-rol">${rsTab([["Etapa"], [`Ideb ${IDEB_META.ano}`, "n"], [`${ant}`, "n"], ["Mat.", "n"], ["Port.", "n"]],
+    etapas.map(et => { const s = e[et];
+      return [`<span style="white-space:nowrap">${ETAPA_NOME[et]}</span><br><small style="color:var(--muted);white-space:nowrap">${ETAPA_SUB[et]}</small>`, `<b>${f1(val(s, "ideb", ult))}</b>`, f1(val(s, "ideb", ult - 1)), f0(val(s, "mat", ult)), f0(val(s, "port", ult))]; }))}</div><p class="src" style="margin-top:6px">${ant}: Ideb do ciclo anterior. Mat. e Port.: nota média no Saeb ${IDEB_META.ano}, em matemática e em português.</p>` : "";
   const ins = prE(cod)?.inse;
-  const linhaInse = ins ? `<span>${T("inse", "Nível socioeconômico dos alunos")} <small style="color:var(--muted)">(Saeb ${PR_META.ano_inse})</small></span><span>${inseTxt(ins[0], ins[1])}</span>` : "";
-  return `<div class="box"><h3>Aprendizagem (Ideb ${IDEB_META.ano}) <small>provas do Saeb no fim de ${IDEB_META.ano}</small></h3>${linhas ? `<div class="dl">${linhas}${linhaInse}</div>`
-    : `<p class="src">Sem Ideb ${IDEB_META.ano} para esta escola. O INEP só calcula quando pelo menos 10 alunos fazem a prova do Saeb e a participação é suficiente.</p>${linhaInse ? `<div class="dl">${linhaInse}</div>` : ""}`}</div>`;
+  const linhaInse = ins ? `<div class="dl" style="margin-top:10px"><span>${T("inse", "Nível socioeconômico dos alunos")} <small style="color:var(--muted)">(Saeb ${PR_META.ano_inse})</small></span><span>${inseTxt(ins[0], ins[1])}</span></div>` : "";
+  return `<div class="box"><h3>Aprendizagem (Ideb ${IDEB_META.ano}) <small>provas do Saeb no fim de ${IDEB_META.ano}</small></h3>${linhas ? `${linhas}${linhaInse}`
+    : `<p class="src">Sem Ideb ${IDEB_META.ano} para esta escola. O INEP só calcula quando pelo menos 10 alunos fazem a prova do Saeb e a participação é suficiente.</p>${linhaInse}`}</div>`;
 }
 
 function grafico(series, anos){
@@ -1565,10 +1569,12 @@ function caixaEnemFicha(cod){
   if (!v && !(r && r[C.mat_medio])) return "";
   const a = enE(v?.[k]), b = enE(v?.[k - 1]);
   if (!a?.notas) return `<div class="box"><h3>${T("enem", "ENEM")} ${ano}</h3><p class="src">${a ? `${fmt(a.n)} aluno${a.n === 1 ? "" : "s"} do último ano fez${a.n === 1 ? "" : "eram"} as provas: menos de ${ENEM_META.minimo}, sem média divulgada.` : `Nenhum aluno desta escola fez as provas do ENEM ${ano}.`}</p></div>`;
-  return `<div class="box"><h3>${T("enem", "ENEM")} ${ano} <small>${fmt(a.n)} participantes do último ano</small></h3><div class="dl">
-    <span>${T("enmedia", "Média geral")}</span><span>${f1(a.media)} <small style="color:var(--muted);font-weight:400">· ${ant}: ${f1(b?.media)}</small></span>
-    ${ORDEM_AREAS.map(i => `<span style="color:var(--muted);padding-left:12px">${ENEM_META.areas[i]}</span><span>${f1(a.notas[i])}</span>`).join("")}
-  </div></div>`;
+  const mun = r ? enMun(r[C.municipio]) : null, uf = enRef(Math.floor(cod / 1e6)), sg = esc(siglaUF(Math.floor(cod / 1e6)));
+  const nomeArea = i => i === 4 ? T("redacao", "Redação") : ["Natureza", "Humanas", "Linguagens", "Matemática"][i];
+  const lin = [[T("enmedia", "Média geral"), `<b>${f1(a.media)}</b>`, f1(mun?.media), f1(uf?.media), f1(b?.media)],
+    ...ORDEM_AREAS.map(i => [nomeArea(i), `<b>${f1(a.notas[i])}</b>`, f1(mun?.notas?.[i]), f1(uf?.notas?.[i]), f1(b?.notas?.[i])])];
+  return `<div class="box"><h3>${T("enem", "ENEM")} ${ano} <small>${fmt(a.n)} participantes do último ano</small></h3>
+    <div class="tab-rol">${rsTab([["Área"], ["Escola", "n"], ["Cidade", "n"], [sg, "n"], [`${ant}`, "n"]], lin)}</div><p class="src" style="margin-top:6px">${ant}: nota da própria escola no ENEM anterior.</p></div>`;
 }
 async function exportarCSVEnem(){
   if (!ENEM_META || !S.enem) return toast("Sem dados para exportar");
