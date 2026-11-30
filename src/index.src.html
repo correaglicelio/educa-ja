@@ -230,6 +230,7 @@ tr.tot td{font-weight:700; border-bottom:0}
 .ficha-abas button.on{color:var(--accent); border-bottom-color:var(--accent)}
 .ficha-abas button:focus-visible{outline:2px solid var(--accent); outline-offset:-2px; border-radius:6px}
 @media (max-width:520px){.ficha-abas{padding:0 6px}.ficha-abas button{padding:9px 6px 10px; font-size:13.5px}}
+@media (max-width:380px){.ficha-abas{padding:0 2px}.ficha-abas button{padding:9px 4px 10px; font-size:13px}}
 .ficha-painel{display:flex; flex-direction:column; gap:14px}
 .ficha-painel[hidden]{display:none}
 .ficha-corpo{padding:16px 18px 22px; display:flex; flex-direction:column; gap:14px}
@@ -2464,9 +2465,9 @@ function abrirFicha(cod, {semHistorico} = {}){
   document.body.append(fundo);
   fichaAberta = cod;
   if (!semHistorico) history.pushState({ficha: cod}, "", "#escola-" + cod);
-  const ABAS = [["resumo", "Resumo", true], ["desempenho", "Notas", !!PDESEMPENHO], ["prof", "Equipe", true], ["estrutura", "Estrutura", true], ["recursos", "Recursos", !!PRECURSOS]].filter(x => x[2]);
+  const ABAS = [["resumo", "Resumo", true], ["desempenho", "Avaliações", !!PDESEMPENHO], ["prof", "Equipe", true], ["estrutura", "Estrutura", true], ["recursos", "Recursos", !!PRECURSOS]].filter(x => x[2]);
   const barra = fundo.querySelector("#f-abas");
-  const TITULOS = {desempenho: "Notas e resultados (Ideb e Enem)", prof: "Professores e equipe"};
+  const TITULOS = {desempenho: "Avaliações e resultados (Ideb e Enem)", prof: "Professores e equipe"};
   const irAba = id => {
     barra.querySelectorAll("button").forEach(b => { const on = b.dataset.aba === id; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
     fundo.querySelectorAll(".ficha-painel").forEach(pn => { pn.hidden = pn.dataset.aba !== id; });
