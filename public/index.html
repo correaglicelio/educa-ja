@@ -237,7 +237,7 @@ tr.tot td{font-weight:700; border-bottom:0}
 .ptr.girando svg{animation:ptrgira .8s linear infinite}
 @keyframes ptrgira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion: reduce){ .ptr.girando svg{animation:none} }
-.ficha{background:var(--bg); width:min(760px, 100%); max-height:100%; overflow:auto; border-radius:18px; box-shadow:var(--shadow); display:flex; flex-direction:column}
+.ficha{background:var(--bg); width:min(760px, 100%); height:min(100%, 800px); /* altura fixa: todas as abas ficam do mesmo tamanho */ overflow:auto; border-radius:18px; box-shadow:var(--shadow); display:flex; flex-direction:column}
 .ficha-cab{position:sticky; top:0; z-index:2; background:var(--surface); border-bottom:1px solid var(--line); padding:16px 18px 14px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px}
 .ficha-cab h3{margin:0; font-family:var(--f-display); font-weight:800; font-size:21px; line-height:1.15; letter-spacing:-.01em; overflow-wrap:anywhere}
 .ficha-cab .meta{grid-column:1; display:flex; flex-wrap:wrap; gap:5px}
@@ -469,7 +469,7 @@ td.ruim{color:var(--bad); font-weight:700}
   .seletores > div{display:flex; flex-direction:column; gap:4px; max-width:100%}
   .escopo button{padding:6px 11px; font-size:13.5px}
   .ficha-fundo{place-items:end stretch; padding:0}
-  .ficha{width:100%; max-height:92%; border-radius:18px 18px 0 0; padding-bottom:env(safe-area-inset-bottom,0px)}
+  .ficha{width:100%; height:92%; border-radius:18px 18px 0 0; padding-bottom:env(safe-area-inset-bottom,0px)}
   .tabbar{display:grid; grid-template-columns:repeat(var(--n, 2), minmax(0,1fr)); background:var(--surface); border-top:1px solid var(--line);
     padding-bottom:env(safe-area-inset-bottom,0px); padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px)}
   .tabbar button{border:0; background:transparent; padding:8px 0 10px; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12px; font-weight:700; color:var(--muted)}
@@ -519,7 +519,7 @@ td.ruim{color:var(--bad); font-weight:700}
       <button type="button" data-view="pdde" aria-pressed="false"><svg class="dico" aria-hidden="true"><use href="#d-pdde"/></svg><span>Dinheiro na escola</span></button>
       <button type="button" data-view="transporte" aria-pressed="false"><svg class="dico" aria-hidden="true"><use href="#d-onibus"/></svg><span>Transporte</span></button>
     </nav>
-    <p class="rodape">Dados abertos do INEP e do FNDE.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v38</small></p>
+    <p class="rodape">Dados abertos do INEP e do FNDE.<br>Criado por <b>Glicélio Corrêa</b><br><a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 · Licença MIT<br><small>versão v39</small></p>
   </header>
 
   <section class="where" aria-label="Escolher local">
@@ -542,7 +542,7 @@ td.ruim{color:var(--bad); font-weight:700}
       <ul class="frl" id="fr-lista"></ul>
       <p class="frn">Cada módulo é atualizado sozinho, no ritmo da sua fonte. Se algum passar do prazo, aparece o aviso “atrasado” e os dados mostrados são os da última coleta que deu certo.</p>
     </details>
-    <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v38 · Código sob licença MIT</p></div>
+    <p class="autoria">Criado por <b>Glicélio Corrêa</b> · <a href="mailto:glicelio.santos@edu.mt.gov.br">glicelio.santos@edu.mt.gov.br</a><br>© 2026 Glicélio Corrêa · versão v39 · Código sob licença MIT</p></div>
     <div class="view" id="v-escolas" hidden><div class="inner" id="escolas"></div></div>
     <div class="view" id="v-aprendizagem" hidden><div class="inner" id="aprendizagem"></div></div>
     <div class="view" id="v-gastos" hidden><div class="inner" id="gastos"></div></div>
