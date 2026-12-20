@@ -369,6 +369,7 @@ tr.tot td{font-weight:700; border-bottom:0}
 .esc-ico{display:inline-flex; width:24px; height:24px; flex:0 0 auto}
 .esc-ico svg{width:24px; height:24px}
 .kpi .var{font-size:13px; font-weight:700; margin-top:2px}
+.seta{font-size:11px; margin-left:4px; font-weight:800; cursor:help} .seta.sobe{color:var(--ok)} .seta.desce{color:var(--bad)} .seta.igual{color:var(--muted)}
 .var.sobe{color:var(--ok)} .var.desce{color:var(--bad)} .var.igual{color:var(--muted)}
 .grafico{width:100%; height:auto; display:block}
 .grafico text{fill:var(--muted); font-family:var(--f-body); font-size:12px}
@@ -1512,6 +1513,10 @@ function enRef(chave, rede = "0", k = enUlt()){ return enM(ENEM_BR?.uf?.[chave]?
 const ORDEM_AREAS = [2, 1, 0, 3, 4];   // Linguagens, Humanas, Natureza, Matemática, Redação
 function periodoEnem(){ return `${ENEM_META.periodo} · comparação com ${ENEM_META.anos[0]}`; }
 function fonteEnem(){ return `Fonte: ${esc(ENEM_META.fonte)}. ${esc(ENEM_META.aviso)} Dados atualizados em ${dataBR(ENEM_META.gerado_em)}.`; }
+/* setinha de tendência: ▲ subiu / ▼ caiu em relação ao ano anterior (só a seta, a diferença aparece ao tocar/passar o mouse) */
+function seta(a, b, ano){ if (a == null || b == null) return ""; const d = Math.round((a - b) * 10) / 10;
+  if (!d) return `<span class="seta igual" title="igual a ${ano}" aria-label="igual a ${ano}">=</span>`;
+  return `<span class="seta ${d > 0 ? "sobe" : "desce"}" title="${d > 0 ? "subiu" : "caiu"} ${f1(Math.abs(d))} ponto${Math.abs(d) === 1 ? "" : "s"} em relação a ${ano}" aria-label="${d > 0 ? "subiu" : "caiu"} em relação a ${ano}">${d > 0 ? "▲" : "▼"}</span>`; }
 function dif(a, b){ if (a == null || b == null) return ""; const d = Math.round((a - b) * 10) / 10;
   return d > 0 ? `<span class="ok" style="color:var(--ok)">▲ ${f1(d)}</span>` : d < 0 ? `<span style="color:var(--bad)">▼ ${f1(-d)}</span>` : `<span class="fraco">=</span>`; }
 function nomeEsc(cod){ const r = S.rows.find(x => x[C.codigo] === +cod); return r ? tituloEscola(r[C.nome]) : "Escola " + cod; }
@@ -1552,7 +1557,8 @@ function renderEnem(){
     <div class="grid2">
       <div class="box"><h3>Notas por ${T("enareas", "área")} <small>ENEM ${ano}</small></h3>
         ${rsTab([["Área"], ["Cidade", "n"], [esc(siglaUF(S.uf)), "n"], ["Brasil", "n"], [`Cidade ${ant}`, "n"]],
-          ORDEM_AREAS.map(i => [i === 4 ? T("redacao", "Redação") : ["Natureza", "Humanas", "Linguagens", "Matemática"][i], `<b>${f1(m.notas?.[i])}</b>`, f1(uf?.notas?.[i]), f1(br?.notas?.[i]), `${f1(ma?.notas?.[i])}`]))}</div>
+          ORDEM_AREAS.map(i => [i === 4 ? T("redacao", "Redação") : ["Natureza", "Humanas", "Linguagens", "Matemática"][i], `<b>${f1(m.notas?.[i])}</b>${seta(m.notas?.[i], ma?.notas?.[i], ant)}`, f1(uf?.notas?.[i]), f1(br?.notas?.[i]), `${f1(ma?.notas?.[i])}`]))}
+        <p class="src" style="margin-top:8px"><span class="seta sobe">▲</span> subiu · <span class="seta desce">▼</span> caiu, comparando a cidade em ${ano} com ${ant}.</p></div>
       <div class="box"><h3>Por ${T("rede", "rede")} <small>escolas de ${esc(nomeMun(S.mun))}</small></h3>
         ${redes.length ? rsTab([["Rede"], ["Participantes", "n"], [`Média ${ano}`, "n"], [String(ant), "n"]],
           redes.map(x => [`<i class="dot" style="background:${COR_REDE[x.r]}"></i>${REDE[x.r]}`, fmt(x.a.n), `<b>${f1(x.a.media)}</b>`, f1(x.b?.media)])) : ""}
